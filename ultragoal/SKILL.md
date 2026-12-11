@@ -17,7 +17,7 @@ Identify who can run the required checks and what access they need. An unavailab
 
 ## Work from the plan
 
-Use the supplied execution plan and its existing items. If none exists, use the native plan when available, or keep one compact progress record. Take the next required item whose prerequisites are satisfied. Investigate a question when its answer could change that item, unblock required work, or affect acceptance.
+Use the supplied plan and its existing items. Otherwise, use the native plan if available or keep one compact progress record. At each milestone, compare remaining work with the acceptance criteria. Choose the smallest action that advances a required item whose prerequisites are met. Investigate questions that could change that action, unblock work, or affect acceptance.
 
 At a milestone, a material change of direction, or before a long wait, update the plan with just enough to resume:
 
@@ -25,9 +25,9 @@ At a milestone, a material change of direction, or before a long wait, update th
 - The last confirmed result and any commit, check, or running job needed to find it.
 - The next concrete action. If blocked, record what would unblock it.
 
-On resume, check the goal and checkpoint against the current repository and any running job. Reuse valid work and evidence. Answer intervening user questions. When the user redirects the work, drop superseded steps and update affected worker assignments before continuing.
+On resume, check the goal and checkpoint against the current repository and any running job. Reuse confirmed decisions, completed checks, and review findings. Revisit only what new evidence or changes to requirements, code, or dependencies call into question. Answer intervening user questions. When redirected, drop superseded steps and update affected worker assignments.
 
-When evidence invalidates an implementation choice, record why and revise the affected steps and checks. Keep the user's constraints and acceptance criteria unless the user changes them. If the finish line changes, use the supported goal-editing mechanism or ask the user to update it through product controls. Never mark unfinished work complete to simulate an edit.
+When evidence supports a better implementation, adapt the design within the user's constraints and acceptance criteria. Record why and revise only the affected steps and checks. If the user changes the objective, use the supported goal-editing mechanism or ask the user to update it through product controls. Never mark unfinished work complete to simulate an edit.
 
 ## Isolate and commit repository work
 
@@ -49,7 +49,7 @@ Exercise the smallest representative workflow that could disprove the approach b
 
 For optimization work, identify the primary measure and any secondary targets from the user’s priorities. Measure a representative baseline and compare candidates under the same conditions. If a secondary gain makes the primary result worse, keep the best verified version unless the user accepts the tradeoff.
 
-If successive attempts leave the outcome unchanged, record what they ruled out. Repeat a check only when it could yield new evidence. Otherwise, try a different explanation or implementation. If none is supported, close that line of investigation and report the best result and remaining gap.
+If successive attempts fail to improve the result, reconsider the diagnosis and design before another fix. Record what the attempts ruled out and choose a check that distinguishes the remaining explanations. Repeat a check only when it could yield new evidence. If no supported avenue remains, report the best result and the gap.
 
 Keep optional ideas outside the accepted scope. Before adding a safeguard, test, or review round, identify the unmet requirement or material risk in the actual workflow. Repeated fixture repairs, safeguards around safeguards, or decisions reopened without new evidence are reasons to reassess and simplify.
 
@@ -79,4 +79,6 @@ Provide the artifact or exact launch command and required setup. If the user mus
 
 For repository work, commit all intended changes. Verify that a separate goal worktree is clean. When working in the user’s original checkout, verify that all goal changes are committed and preserve and report unrelated edits. Report the branch, worktree path, final commit, integration status, and intentional exclusions. By default, deliver the verified branch in its worktree. If a merge was authorized, carry it out when its conditions pass. Inspect the destination, preserve existing changes, and rerun checks affected by integration. Ask only if a consequential choice remains unresolved.
 
-Mark the goal complete once the outcome exists, the required artifacts are delivered, the final verifier passes, and independent review approves the final substantive state. Reconcile outstanding worker and external state first. If only a user or external action remains, record what will unblock the goal and follow the runtime’s criteria for marking it blocked. Honor user-controlled goal status. For a budgeted goal, report final token usage when the runtime supplies it.
+Reconcile outstanding worker and external state. Mark the goal complete once the outcome exists, required artifacts are delivered, the final verifier passes, and independent review approves the final substantive state. Stop there even if time or token budget remains.
+
+If only a user or external action remains, record what will unblock the goal and follow the runtime’s criteria for marking it blocked. Honor user-controlled goal status. For a budgeted goal, report final token usage when the runtime supplies it.

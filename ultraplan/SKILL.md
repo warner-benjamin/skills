@@ -21,7 +21,9 @@ If research will span handoffs or interruptions, start the execution plan now. R
 
 ## Gather useful evidence
 
-Before a substantial investigation, name the decision it could change and identify the least costly credible check. Decide which result would change your next step. When evidence or user direction changes a decision, revise the affected tasks and acceptance checks and drop obsolete questions. Stop when more evidence would leave the plan and its checks unchanged.
+Prioritize uncertainties by their consequences and the cost of discovering a mistake late. Before settling on a consequential design, look for the strongest evidence against it. Investigate alternatives when they could materially improve the outcome or simplify implementation.
+
+For each substantial investigation, name the decision at stake, the least costly credible check, and the result that would change your next step. When evidence or user direction changes a decision, revise affected tasks and checks and drop obsolete questions. Stop when further research would leave the plan and its checks unchanged.
 
 When you need a source copy, keep it under `<project-root>/.external_resources/` and exclude it through Git's local exclude file. Keep research copies separate from project dependencies and the active environment. Avoid installation scripts used only to inspect source. Record source URLs and exact versions or revisions.
 
@@ -35,13 +37,14 @@ Write one Markdown plan at the designated path or under `<project-root>/.plans/`
 
 Keep the main plan sufficient to execute without reconstructing the conversation:
 
-- State the outcome, chosen approach, constraints, settled decisions, and material assumptions.
+- State the outcome, approach, constraints, and material assumptions.
+- Distinguish settled decisions from those that depend on execution-time checks. Leave routine details to the executor unless consistency or compatibility requires a specific choice.
 - Order tasks by dependencies and identify relevant paths, interfaces, and ownership boundaries.
 - Give observable completion criteria and the necessary checks for each task.
 - Specify the final user workflow, required environment, and evidence that proves completion.
 - Include deliverables and an actionable handoff for required user verification.
 
-Cite evidence beside the decision it supports. Point to the relevant code or test, documentation section, or measured result. State what it establishes and identify any assumption that still affects the plan. Link a separate research note only when the executor needs more detail.
+Cite the relevant code, test, documentation section, or measurement beside each consequential decision. State what it establishes. Link a research note only when the executor needs more detail.
 
 Keep optional ideas and deferred alternatives outside required work. Plan approval does not authorize those additions. Scale detail to the task. A small change can need one implementation item and one targeted check.
 
