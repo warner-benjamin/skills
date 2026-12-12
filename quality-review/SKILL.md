@@ -7,7 +7,7 @@ description: Design, implement, and review maintainable code and frontend change
 
 For a feature, fix, or cleanup, apply this skill before choosing a design, while writing tests, and when inspecting the finished change. Implement only the requested work. For a review, stay read-only and return prioritized findings and a verdict. Follow the scope and ownership rules of any workflow that dispatched the task.
 
-If you delegate implementation under this skill, give each implementer its resolved path and the behavior to preserve. Apply the same checks to the integrated result.
+If you delegate implementation, give each implementer the absolute path to this skill’s `SKILL.md` and explain which behavior to preserve. Apply the same checks to the integrated result.
 
 ## Establish scope and intent
 
@@ -46,7 +46,7 @@ Question large matrices that exercise the same decision, fixtures more complicat
 
 For a fix, check that the regression test fails for the expected reason on the broken behavior where practical. For subtle guarantees, try a targeted fault in isolation. For example, a race test that starts the second operation after the contested write may still pass with the lock removed. If the test passes with the protection disabled, investigate what it actually proves.
 
-Do not weaken tests, delete meaningful assertions, replace the declared interaction surface with mocks, or introduce a new verification framework solely for the review. Use the frontend reference for browser and accessibility verification.
+Do not weaken tests or delete meaningful assertions. Exercise the interface the test is meant to verify. Do not replace that interface with a mock or introduce a new verification framework solely for the review. Use the frontend reference for browser and accessibility verification.
 
 ## Inspect the finished change
 

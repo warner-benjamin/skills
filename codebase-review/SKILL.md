@@ -41,7 +41,7 @@ Write one report with:
 
 - A verdict, baseline, and recommended order of work. Lead with blockers and material structural problems. Within each priority, weigh behavior protected, complexity removed, maintenance savings, effort, and regression risk.
 - Every distinct supported finding, with evidence and an acceptance check. Explain what can disappear, which behavior survives, and any test protection lost or retained.
-- A single assessment of how many deduplicated findings stem from unnecessary machinery or error handling. Distinguish clear, partial, uncertain, and unrelated cases. Cite findings and explain the causes. A clean review needs only a brief zero count.
+- For each distinct finding, decide whether excess complexity or unnecessary error handling caused the problem, contributed to it, played an uncertain role, or had no role. Count each finding once, give totals for all four groups, and cite the findings to explain your choices. For a clean review, simply report zero findings.
 - Product decisions, including proposals that drop supported behavior, separate from defects. State coverage, exclusions, checks run, and verification gaps. Mark unfinished areas explicitly.
 
 Finish with the report link, principal findings, and material limitations. Do not describe a partial review as complete.
