@@ -1,6 +1,6 @@
 interface:
   display_name: "Codebase Review"
-  short_description: "Review codebase slices for simpler code and tests"
+  short_description: "Audit workflows, simplify designs, and verify findings"
 
 policy:
   allow_implicit_invocation: false

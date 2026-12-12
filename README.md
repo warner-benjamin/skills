@@ -14,7 +14,7 @@ The agent activates or resumes a durable objective and carries authorized execut
 
 ### `quality-review`
 
-The agent reviews code structure, maintainability, and product quality with repository evidence. Reviews stay read-only and return prioritized findings with a verdict. For authorized fixes, the agent repairs problems and checks behavior.
+During implementation, the agent checks whether new state, dependencies, error handling, and tests serve a current requirement. It verifies the behavior and looks for simpler ways to meet the same requirement. Review requests stay read-only and return prioritized findings with a verdict.
 
 ### `delegate`
 
@@ -22,7 +22,7 @@ The agent owns routing and coordination for explicit delegation and workers auth
 
 ### `codebase-review`
 
-The agent delegates codebase slices to find unnecessary code, complicated setups, overtesting, performance problems, and maintainability issues. It saves progress, verifies findings, and consolidates all supported findings into one report. Simplification proposals explain what disappears and which behavior or test protection remains. Implementation and tests stay unchanged during review.
+The agent traces workflows across the codebase, checks documentation, and tests assumptions in isolated copies. It can delegate independent areas and save progress on long reviews. One report ranks verified findings by impact and explains which code or tests can be removed, what protection remains, and what work to do first.
 
 ### `myskills`
 
@@ -62,8 +62,8 @@ Use these commands to invoke the skills:
 
 - Use `$ultraplan` to research and plan ordinary or persistent work. Question assumptions with this skill.
 - Use `$ultragoal` to activate or resume a durable objective.
-- Use `$quality-review` to review code quality or make authorized repairs.
-- Use `$codebase-review` for a broad review with delegated slices, durable findings, and a complete report.
+- Include `$quality-review` in a feature or fix request to apply the checks while writing code. Use it with a review request for a read-only assessment.
+- Use `$codebase-review` for a broad audit and a verified report.
 - Use `$delegate` for an explicit delegation request. Ultraplan, ultragoal, and codebase-review also use its coordination guidance.
 - Use `$myskills` to install or update the top-level skills from this repository.
 

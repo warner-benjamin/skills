@@ -1,6 +1,6 @@
 interface:
   display_name: "Quality Review"
-  short_description: "Demand ambitious, evidence-backed code quality"
-  default_prompt: "Use $quality-review to audit this diff for structural simplification, maintainability, and frontend quality."
+  short_description: "Simplify code and tests during implementation or review"
+  default_prompt: "Use $quality-review to check the design, implementation, and tests. Keep the review read-only unless I request changes."
 policy:
   allow_implicit_invocation: false

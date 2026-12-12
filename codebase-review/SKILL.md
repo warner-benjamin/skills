@@ -1,71 +1,47 @@
 ---
 name: codebase-review
-description: Review a codebase in delegated slices for simplification, unnecessary code, overtesting, performance, and maintainability. Preserve findings and consolidate a verified report. Use for broad codebase audits, not routine patch reviews or implementation.
+description: Audit a codebase for unnecessary complexity, overtesting, performance problems, and maintenance costs. Trace behavior across components and deliver a verified, prioritized report. Use for broad audits, not routine patch reviews or implementation.
 ---
 
 # Codebase Review
 
-Review a codebase in delegated slices and produce one verified, prioritized report. Focus on simplification, overengineering, tangled code, excessive abstraction, duplication, unnecessary code and setup, poor performance, and overtesting.
+Use [quality-review](../quality-review/SKILL.md) for review criteria, priorities, and evidence. Keep implementation and tests unchanged. Run experiments in isolated temporary copies. Keep remediation separate unless already authorized.
 
-During review, keep implementation and tests unchanged. Write review artifacts and use temporary reproductions outside the source tree. Treat remediation as a separate request unless the user already authorized it.
+## Understand the system before dividing the work
 
-Use [quality-review](../quality-review/SKILL.md) for review criteria, priorities, and finding format. Use [delegate](../delegate/SKILL.md) for routing, ownership, and acceptance. This workflow authorizes slice reviewers, subject to user and runtime limits. If delegation is unavailable, review sequentially and disclose that limitation.
+Review the current working tree unless given another baseline. Include relevant untracked files and hidden configuration. Identify generated and vendored code and state exclusions.
 
-## Plan slices
+Trace the main workflows from entry points through configuration, state changes, external effects, and results. Identify who owns each decision, what callers rely on, and where failures can leave work partially complete. Use requirements, recorded decisions, and real callers to distinguish supported behavior from incidental implementation choices.
 
-Review the current working tree unless the user specifies another baseline. Include relevant untracked files and hidden configuration. Set generated and vendored code apart. Divide the scope into coherent responsibilities, each with its tests, balanced by reasoning burden rather than file count.
+Ask how you would deliver the same behavior today. Which pieces could disappear together? For example, one owner for a state transition might eliminate a second copy of the state, synchronization, reconciliation, and the tests for keeping both copies consistent. Keep this whole-system question with the lead reviewer even when delegating.
 
-Create a review directory at the requested location or under `docs/reviews/<date>-codebase-review/`. Add `index.md` with the baseline, slices, worker names, report paths, exclusions, and status. Keep it current enough to resume after compaction.
+## Choose the review scope and depth
 
-## Audit existing documentation
+Keep small or tightly coupled reviews local. For independent areas where parallel review helps, this workflow authorizes delegation within user and runtime limits. Use [delegate](../delegate/SKILL.md) for routing, ownership, and acceptance. If delegation is unavailable, cover the scope sequentially and disclose any effect on coverage.
 
-Include these two checks when the corresponding documents exist. Skip missing documents without creating replacements.
+Group related responsibilities with their tests. Give each reviewer the baseline, owned scope, shared contracts, relevant skill paths, review priorities below, and expected handoff. Ask reviewers to trace adjacent contracts and report evidence, checks, and gaps. Allocate effort by risk, reasoning difficulty, and potential benefit.
 
-- Audit the code map against where the implementation actually lives within its stated scope. Trace important logic, settings, defaults, configuration overrides, and data or control flow to their owners and entry points. Identify stale paths, omissions, and misleading descriptions of where behavior is defined or changed.
-- Audit the design document against current implementation, requirements, and recorded decisions. Identify outdated architecture or behavior claims. Distinguish stale documentation from planned work and implementation that violates the intended design.
+Save `combined.md` at the requested location or under `docs/reviews/<date>-codebase-review/`. For a short review, this can be the only artifact. When work spans many handoffs or may need to resume, maintain an index or draft with the baseline, owners, coverage, progress, and consequential verification decisions. For substantial delegated slices, have each reviewer save findings and remaining work as they go. Link those reports from the final report. Keep separate runs distinguishable.
 
-Record supported discrepancies and recommended corrections in the review reports, with document and code references.
+## Investigate the highest-value questions
 
-## Review emphasis
+- **Design and setup.** Trace repeated work, configuration, adapters, dependencies, services, and build stages back to the requirement they serve. Look for a change in ownership, default, data shape, or control flow that removes the need for them.
+- **Failure handling.** Trace which states can actually reach each handler and what recovery can accomplish. Look for unreachable defenses, repeated validation, and recovery layers around other recovery layers. Preserve real obligations such as preventing a repeated external effect after a lost acknowledgement.
+- **Tests.** Look for duplicate coverage, private implementation assertions, heavy fixtures, mocks, expensive matrices, and production machinery used only by tests. Identify which regression each test can detect. For removals, explain retained protection and meaningful loss. Counts and coverage percentages alone establish little.
+- **Performance.** Examine hot paths, repeated I/O or computation, serialization, startup, builds, and test runtime. Measure representative costs where practical. Separate measurements from inference.
+- **Documentation.** Check relevant code maps, design documents, READMEs, operational guides, and API contracts against the implementation. Trace defaults and overrides to their owners. Cite both sources and distinguish stale claims, planned changes, and deviations from intended behavior. When sources conflict and intent is unclear, report the contradiction and separate the product decision from any proven defect. Skip missing documents.
 
-In addition to quality-review, apply these priorities in every slice and during consolidation:
+Challenge important assumptions even when the first read suggests no findings. Choose a discriminating check where practical. Try removing a mechanism in a temporary copy, force a failure between two state changes, or break the behavior a test claims to protect. If the test still passes, investigate the gap before claiming the mechanism is redundant. Compare a simpler candidate against the same supported workflows. State what the experiment established and what remains uncertain.
 
-- Look for simpler setups: fewer dependencies, services, build stages, adapters, and configuration steps for the same supported workflow.
-- Examine performance: hot-path cost, repeated I/O or computation, serialization, startup, builds, and test runtime. Separate measured results from inferred costs.
-- Look for overtesting: duplicate coverage, assertions tied to private implementation details, and heavy mocks, fixtures, or matrices for simple behavior. Consider expensive tests whose protection fits a smaller test, and tests of obsolete or unreachable behavior.
-- Identify busywork and unnecessary error handling: defensive branches for unreachable states and recovery layers without real failure boundaries. Question production machinery used only by tests.
+## Verify and consolidate
 
-For proposed test removals, identify the retained protection and any meaningful coverage loss. Do not infer overtesting from test counts or coverage percentages alone.
+Verify consequential claims against source or reproductions and spot-check other findings. Correct or reject unsupported claims. Compare coverage with the plan, inspect interactions across areas for conflicting contracts and duplicated mechanisms, and revisit the simplest whole-system design. Merge findings only when they share a root cause and remedy. Keep independently actionable simplifications separate from unresolved product decisions.
 
-Distinguish unnecessary machinery from missing or incorrect handling of real obligations. Size or rare use alone does not make handling unnecessary. If simplification requires removal of a supported feature, label that proposal as a product decision.
+Write one report with:
 
-## Assign reviewers
+- A verdict, baseline, and recommended order of work. Lead with blockers and material structural problems. Within each priority, weigh behavior protected, complexity removed, maintenance savings, effort, and regression risk.
+- Every distinct supported finding, with evidence and an acceptance check. Explain what can disappear, which behavior survives, and any test protection lost or retained.
+- A single assessment of how many deduplicated findings stem from unnecessary machinery or error handling. Distinguish clear, partial, uncertain, and unrelated cases. Cite findings and explain the causes. A clean review needs only a brief zero count.
+- Product decisions, including proposals that drop supported behavior, separate from defects. State coverage, exclusions, checks run, and verification gaps. Mark unfinished areas explicitly.
 
-Give each reviewer the baseline, owned scope, Markdown report path, resolved skill paths, and this review emphasis. Require each reviewer to:
-
-- Apply quality-review to the slice and trace adjacent contracts as needed.
-- Create its report early and update it as work progresses: coverage, remaining work, confirmed findings, open questions, and checks run.
-- Use finding identifiers prefixed with the slice name.
-- Preserve every supported finding in the saved report.
-- Save an answer to: "How many of these findings, duplicated work, etc is due to overcomplicating the design with busywork and unneeded error handling?"
-
-Ground that answer in finding identifiers and causal explanations. Distinguish clear cases from partial or uncertain cases.
-
-## Consolidate
-
-Accept completed slices under the delegate rules. Verify consequential claims against source evidence and spot-check other findings. Correct or reject unsupported claims.
-
-Compare coverage with the plan and resolve or disclose gaps. Inspect interactions across slices for duplicated mechanisms, conflicting contracts, and missed simplifications. Merge findings that share a root cause and remedy.
-
-Save brief parent notes on verification, consequential merges or rejections, and remaining work as consolidation progresses. Use the index or draft combined report so compaction does not erase these decisions.
-
-Write `combined.md` with:
-
-- A verdict, reviewed baseline, and strongest simplification opportunities.
-- All supported findings, with blockers and material structural problems first.
-- Test simplifications and their retained protection.
-- Product decisions and verification gaps, separate from confirmed defects.
-- An answer to the complexity question across the deduplicated findings, with counts and supporting examples.
-- Coverage, exclusions, checks run, and links to slice reports.
-
-Mark unfinished slices explicitly. Do not describe a partial review as complete. Finish with the report link, principal findings, and material limitations.
+Finish with the report link, principal findings, and material limitations. Do not describe a partial review as complete.
