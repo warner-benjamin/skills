@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from quiet_polling import CodexRPC
+from quiet_polling import CodexRPC, RPCError
 
 
 class TransportTests(unittest.TestCase):
@@ -41,6 +41,13 @@ class TransportTests(unittest.TestCase):
             with patch('quiet_polling.json.loads', side_effect=decode_then_deschedule):
                 self.assertEqual(self.rpc.call('probe', {}), {'accepted': True})
 
+    def test_replayed_server_request_with_same_id_is_not_a_reply(self):
+        for message in ({'id': 1, 'method': 'item/commandExecution/requestApproval', 'params': {}},
+                        {'id': 1, 'result': {'accepted': True}}):
+            body = json.dumps(message).encode()
+            self.peer.sendall(bytes([129, len(body)]) + body)
+        self.assertEqual(self.rpc.call('probe', {}), {'accepted': True})
+
     def test_partial_progress_does_not_extend_deadline(self):
         body = json.dumps({'id': 1, 'result': {'ok': True}}).encode()
         stop = threading.Event()
@@ -63,6 +70,27 @@ class TransportTests(unittest.TestCase):
 
 
 class WireTests(unittest.TestCase):
+    def test_resume_attaches_exact_thread_without_overrides(self):
+        rpc = CodexRPC.__new__(CodexRPC)
+        with patch.object(rpc, 'call', return_value={'thread': {'id': 't'}}) as call:
+            rpc.resume_thread('t')
+            call.assert_called_once_with('thread/resume', {'threadId': 't', 'excludeTurns': True})
+            call.return_value = {'thread': {'id': 'other'}}
+            with self.assertRaisesRegex(ValueError, 'identity'):
+                rpc.resume_thread('t')
+
+    def test_unsaved_thread_must_still_be_loaded(self):
+        rpc = CodexRPC.__new__(CodexRPC)
+        missing = RPCError('thread/resume', {'code': -32600, 'message': 'no rollout found for thread id t'})
+        for loaded in (['t'], []):
+            with self.subTest(loaded=loaded), patch.object(rpc, 'call', side_effect=[missing, {'data': loaded}]) as call:
+                if loaded:
+                    rpc.resume_thread('t')
+                else:
+                    with self.assertRaises(RPCError):
+                        rpc.resume_thread('t')
+                self.assertEqual(call.call_args.args, ('thread/loaded/list', {}))
+
     def test_native_notification_uses_named_tool_output(self):
         rpc = CodexRPC.__new__(CodexRPC)
         calls = []

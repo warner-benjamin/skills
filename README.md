@@ -30,7 +30,7 @@ The agent updates this repository and its submodules, then runs the installer fo
 
 ### `quiet-polling`
 
-The agent uses native tools to wait for jobs and reports meaningful changes. A narrow `wake_after` tool schedules a later wake in the same chat, including checks in 2, 5, or 12 hours. It can pause an active goal for the wait and resume it when the timer is due. Crash recovery is manual.
+The agent uses native waits for active monitoring and checks up to 12 hours away. It reports meaningful changes. For a later check more than 12 hours away, `wake_after` can return to the same saved chat after the turn ends. The worker reconnects to idle threads before sending a wake or resuming a paused goal. Crash recovery is manual.
 
 Server setup, implementation details, and validation are in the [maintenance documentation](quiet-polling/docs/maintenance.md).
 

@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 
-VERSION = '0.5.0'
+VERSION = '0.6.0'
 DEFAULT_SOCKET = str(Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'app-server-control/app-server-control.sock')
 DEFAULT_STATE = str(Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'codex-quiet-polling/wakes'
                     if os.name == 'nt' else Path.home() / '.local/state/codex-quiet-polling/wakes')
@@ -62,6 +62,13 @@ def codex_executable():
 
 PENDING = {'scheduled'}
 ENTERED = {'submitting': 'delivery_unknown', 'pausing': 'pause_unknown'}
+
+
+class RPCError(RuntimeError):
+    def __init__(self, method, error):
+        super().__init__(f'{method}: {error}')
+        self.code = error.get('code')
+        self.message = error.get('message')
 
 
 class CodexRPC:
@@ -233,11 +240,27 @@ class CodexRPC:
         self.send({'id': ident, 'method': method, 'params': params})
         while True:
             reply = self.receive(deadline)
-            if reply.get('id') != ident:
+            # Resuming a thread can replay server requests, including approvals.
+            # Leave those to the owning client, even when their IDs match ours.
+            if 'method' in reply or reply.get('id') != ident:
                 continue
             if 'error' in reply:
-                raise RuntimeError(f"{method}: {reply['error']}")
+                raise RPCError(method, reply['error'])
             return reply['result']
+
+    def resume_thread(self, thread):
+        # Attach this connection even when warm, preventing idle unload until
+        # delivery completes. Supply no configuration or permission overrides.
+        try:
+            result = self.call('thread/resume', {'threadId': thread, 'excludeTurns': True})
+        except RPCError as error:
+            # Ephemeral threads have no saved rollout, but can still be live.
+            if error.code == -32600 and error.message == 'no rollout found for thread id ' + thread:
+                if thread in self.call('thread/loaded/list', {}).get('data', []):
+                    return
+            raise
+        if result.get('thread', {}).get('id') != thread:
+            raise ValueError('Resumed thread identity does not match wake target')
 
     def goal(self, thread):
         return self.call('thread/goal/get', {'threadId': thread})['goal']
@@ -433,6 +456,15 @@ class Service:
                     self.store.write(record)
                 return
             with rpc:
+                try:
+                    rpc.resume_thread(record['thread_id'])
+                except Exception as error:
+                    # No wake or goal mutation has been submitted; the worker
+                    # can retry, including while the idle thread is closing.
+                    if record.get('error') != str(error):
+                        record.update(error=str(error))
+                        self.store.write(record)
+                    return
                 record.update(state='submitting')
                 self.store.write(record)
                 try:
@@ -492,9 +524,10 @@ class Service:
 
 TOOLS = [
     {'name': 'wake_after', 'description': (
-        'Schedule a check more than 30 minutes away in this chat and return promptly. '
-        'For checks in 30 minutes or less, use native waits: write_stdin, functions.wait, collaboration.wait_agent, or clock.sleep. '
-        'Choose by the next-check delay, not total job runtime. Keep native waits when completion signals or session lifetime matter. '
+        'Use only when the next check is more than 12 hours away and the turn can end safely. '
+        'Prefer native waits (write_stdin, functions.wait, collaboration.wait_agent, clock.sleep). '
+        'Always use them for checks in 12 hours or less, continuous monitoring, completion signals or session-dependent jobs. '
+        'Schedules a later wake in this chat and returns promptly. '
         'May pause an active goal and resume it when due. '
         'Returns wake_id, due_at, state, and goal_paused. '
         'goal_paused is true only while this timer has a pending goal resume. '

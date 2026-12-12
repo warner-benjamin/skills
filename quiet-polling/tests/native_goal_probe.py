@@ -8,7 +8,7 @@ import json
 import time
 import uuid
 
-from native_harness import Provider as BaseProvider, run_probe, until
+from native_harness import Provider as BaseProvider, check_continuation, run_probe, until, unload_thread
 
 
 class Provider(BaseProvider):
@@ -19,7 +19,7 @@ class Provider(BaseProvider):
             self.server.release.wait(12)
             text = json.dumps(body['input'])
             scenario = next(name for name in self.server.scenarios if 'scenario:' + name in text)
-            args = {'seconds': 3, 'idempotency_key': scenario}
+            args = {'seconds': 6 if scenario == 'unloaded' else 3, 'idempotency_key': scenario}
             item = {'type': 'function_call', 'id': 'fc_' + uuid.uuid4().hex,
                     'call_id': 'call_' + uuid.uuid4().hex, 'name': 'wake_after',
                     'namespace': 'mcp__quiet_polling', 'arguments': json.dumps(args)}
@@ -42,7 +42,7 @@ def run_cases(probe):
     root, rpc, fixture = probe.root, probe.rpc, probe.fixture
     config, report, threads = probe.config, probe.report, probe.threads
     record_for, finished = probe.record_for, probe.finished
-    fixture.scenarios = ('happy', 'change', 'cancel', 'no_goal')
+    fixture.scenarios = ('happy', 'change', 'cancel', 'no_goal', 'unloaded')
     def reqs(thread):
         return [r for r in fixture.requests if r['metadata']['thread_id'] == thread]
     for scenario in fixture.scenarios:
@@ -68,14 +68,18 @@ def run_cases(probe):
             case['human_mutation'] = rpc.call('thread/goal/set', {'threadId': t,
                 'objective': 'Human changed objective', 'tokenBudget': 2000, 'origin': 'user'})
         case['goal_before_resume'] = rpc.goal(t)
+        if scenario == 'unloaded':
+            unload_thread(rpc, t)
+            assert record_for(t)['state'] == 'scheduled'
+            case['unloaded_before_delivery'] = True
         if scenario in ('happy', 'change'):
             time.sleep(max(0, min(.5, record['deadline'] - time.time() - .2)))
             case['requests_during_pause'] = len(reqs(t))
             assert case['requests_during_pause'] == before
-        expected = 'resumed' if scenario in ('happy', 'change') else 'submitted' if scenario == 'no_goal' else 'cancelled'
+        expected = 'resumed' if scenario in ('happy', 'change', 'unloaded') else 'submitted' if scenario == 'no_goal' else 'cancelled'
         case['record'] = until(lambda: (r if (r := record_for(t))['state'] == expected else None))
         case['goal_at_terminal'] = rpc.goal(t)
-        if scenario in ('happy', 'change'):
+        if scenario in ('happy', 'change', 'unloaded'):
             assert fixture.goal_entered.wait(8)
             assert case['goal_at_terminal']['status'] == 'active'
             for key in ('objective', 'tokenBudget', 'tokensUsed', 'timeUsedSeconds'):
@@ -83,6 +87,10 @@ def run_cases(probe):
             assert not any(x.get('name') == 'wake_result' for r in reqs(t) for x in r['body']['input'])
             rpc.call('thread/goal/set', {'threadId': t, 'status': 'paused', 'origin': 'automatic'})
             fixture.goal_release.set()
+            if scenario == 'unloaded':
+                continuation = reqs(t)[before]['metadata']
+                assert continuation.get('turn_trigger') == 'goal'
+                check_continuation(probe, case, continuation)
         elif scenario == 'no_goal':
             until(lambda: any(x.get('name') == 'wake_result' for r in reqs(t) for x in r['body']['input']))
         else:

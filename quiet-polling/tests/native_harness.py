@@ -28,6 +28,22 @@ def until(predicate, timeout=12):
     raise TimeoutError('probe deadline expired')
 
 
+def unload_thread(rpc, thread):
+    rpc.call('thread/unsubscribe', {'threadId': thread})
+    until(lambda: thread not in rpc.call('thread/loaded/list', {})['data'])
+
+
+def check_continuation(probe, case, metadata):
+    # An accepted wake or an active goal alone doesn't prove a model turn ran.
+    assert metadata['thread_id'] == case['thread']
+    assert metadata['turn_id'] != case['turn']
+    turn = until(lambda: probe.finished(case['thread'], metadata['turn_id']))
+    assert turn['status'] == 'completed', turn
+    assert any(item.get('type') == 'agentMessage' and item.get('text') == 'fixture done'
+               for item in turn['items']), turn
+    case['wake_completion'] = turn
+
+
 class Provider(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -94,7 +110,7 @@ def run_probe(provider, cases, prefix):
     state = root / 'state'; socket = root / 'control/server.sock'
     fixture = http.server.ThreadingHTTPServer(('127.0.0.1', 0), provider)
     (home / 'config.toml').write_text(
-        'model_provider="probe"\n[model_providers.probe]\nname="fixture"\n'
+        'thread_unload_delay_secs=1\nmodel_provider="probe"\n[model_providers.probe]\nname="fixture"\n'
         f'base_url="http://127.0.0.1:{fixture.server_port}/v1"\n'
         'wire_api="responses"\nsupports_websockets=false\n'
         '[features]\napps=false\nhooks=false\ngoals=true\n')

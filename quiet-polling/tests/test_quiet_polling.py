@@ -20,6 +20,7 @@ class RPC:
         self.messages = []
         self.offline = False
         self.mutations = []
+        self.resumed_threads = []
 
     def __call__(self, socket=None):
         return self
@@ -37,6 +38,9 @@ class RPC:
         if self.offline:
             raise ConnectionError('offline')
         return {'status': self.state} if self.state else None
+
+    def resume_thread(self, thread):
+        self.resumed_threads.append(thread)
 
     def set_goal_status(self, thread, status):
         self.mutations.append(status)
@@ -231,6 +235,24 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.s.store.read(result['wake_id'])['state'], 'scheduled')
         self.s.deliver(result['wake_id'])
         self.assertEqual(len(self.rpc.messages), 1)
+
+    def test_resume_failure_retries_before_wake_or_goal_submission(self):
+        for pause_goal in (False, True):
+            with self.subTest(pause_goal=pause_goal):
+                self.rpc.state = 'active'
+                result = self.after(key=str(pause_goal), pause_goal=pause_goal)
+                self.due(result)
+                with patch.object(self.rpc, 'resume_thread', side_effect=RuntimeError('thread is closing')):
+                    self.s.deliver(result['wake_id'])
+                self.assertEqual(self.s.store.read(result['wake_id'])['state'], 'scheduled')
+                self.assertEqual(self.rpc.state, 'paused' if pause_goal else 'active')
+                self.assertFalse(self.rpc.messages)
+                self.s.deliver(result['wake_id'])
+                record = self.s.store.read(result['wake_id'])
+                self.assertEqual(record['state'], 'resumed' if pause_goal else 'submitted')
+                self.assertNotIn('error', record)
+                self.assertEqual(self.rpc.resumed_threads[-1], 't')
+                self.rpc.messages.clear()
 
     def test_uncertain_submission_never_replays(self):
         result = self.after()

@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import signal
 
-from native_harness import Provider as BaseProvider, processes, run_probe, until
+from native_harness import Provider as BaseProvider, check_continuation, processes, run_probe, until, unload_thread
 
 
 class Provider(BaseProvider):
@@ -29,8 +29,8 @@ class Provider(BaseProvider):
             self.server.release.wait(10)
         if count == 1:
             user = next(x for x in reversed(body['input']) if x.get('role') == 'user')
-            scenario = next(x for x in ('survive', 'cancel', 'goalafter', 'busy', 'paused') if x in json.dumps(user))
-            args = {'seconds': 3, 'idempotency_key': scenario, 'pause_goal': False}
+            scenario = next(x for x in ('survive', 'cancel', 'goalafter', 'busy', 'paused', 'unloaded') if x in json.dumps(user))
+            args = {'seconds': 6 if scenario == 'unloaded' else 3, 'idempotency_key': scenario, 'pause_goal': False}
             item = {'type': 'function_call', 'id': 'fc_' + uuid.uuid4().hex,
                     'call_id': 'call_' + uuid.uuid4().hex, 'name': 'wake_after',
                     'namespace': 'mcp__quiet_polling', 'arguments': json.dumps(args)}
@@ -54,7 +54,7 @@ def run_cases(probe):
         return [(index, req['metadata'], item) for index, req in enumerate(fixture.requests)
                 if req['metadata']['thread_id'] == thread for item in req['body']['input']
                 if item.get('name') == 'wake_result']
-    for scenario in ('survive', 'cancel', 'goalafter', 'busy', 'paused'):
+    for scenario in ('survive', 'cancel', 'goalafter', 'busy', 'paused', 'unloaded'):
         t = rpc.call('thread/start', {'model': 'gpt-6.1-terra', 'modelProvider': 'probe', 'cwd': str(root),
                      'approvalPolicy': 'never', 'sandbox': 'read-only', 'config': config})['thread']['id']
         threads.append(t)
@@ -82,7 +82,15 @@ def run_cases(probe):
             case['same_turn_delivery'] = True
         else:
             case['completion'] = until(lambda: finished(t, turn))
-            if scenario == 'paused':
+            if scenario == 'unloaded':
+                unload_thread(rpc, t)
+                assert record_for(t)['state'] == 'scheduled'
+                case['unloaded_before_delivery'] = True
+                case['record'] = until(lambda: (v if (v := record_for(t))['state'] == 'submitted' else None))
+                case['notice'] = until(lambda: outputs(t))[0]
+                assert case['notice'][1]['turn_id'] == case['record']['wake_turn_id']
+                check_continuation(probe, case, case['notice'][1])
+            elif scenario == 'paused':
                 case['goal_before_delivery'] = rpc.goal(t)
                 assert case['goal_before_delivery']['status'] == 'paused'
                 assert record_for(t)['state'] == 'scheduled'
