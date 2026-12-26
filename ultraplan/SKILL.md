@@ -52,7 +52,9 @@ Keep optional ideas and deferred alternatives outside required work. Plan approv
 
 Explicit invocation authorizes research delegation and independent plan review, subject to user and runtime limits. Use [delegate](../delegate/SKILL.md) for routing, briefs, and handoffs. Delegate research when the benefit warrants coordination. Give each agent a distinct question and enough context to investigate independently. Keep coupled questions with one owner. Leave worker selection for implementation to the executor.
 
-Once the draft is stable, dispatch one fresh read-only reviewer with `fork_turns: "none"`. Use the [plan review prompt](references/plan-review-prompt.md). Include the user's original request and relevant updates in their own words, the plan path, and primary evidence. Identify which decisions the user made and which the planner chose. Add reviewers only for distinct unresolved risks or explicit user requests.
+Once the draft is stable, dispatch one fresh read-only reviewer. For every plan reviewer, use `fork_turns: "none"` and default to `model: "gpt-6.3-astra"` with `reasoning_effort: "medium"`. Use delegate’s Astra guidance to raise effort when warranted.
+
+Use the [plan review prompt](references/plan-review-prompt.md). Include the user's original request and relevant updates in their own words, the plan path, and primary evidence. Identify which decisions the user made and which the planner chose. Add reviewers only for distinct unresolved risks or explicit user requests.
 
 Collect the findings before making corrections. Resolve blockers involving correctness, evidence, or unnecessary complexity. Treat wording and style suggestions as advisory. After substantive corrections, ask the same reviewer to recheck the affected parts. Wording-only edits need no further review.
 

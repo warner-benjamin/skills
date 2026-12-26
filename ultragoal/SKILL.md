@@ -65,7 +65,9 @@ Continue independent work while workers finish their assignments. When their han
 
 ## Review the stable result
 
-Every goal requires a fresh read-only reviewer, including work completed entirely by the parent. Start the reviewer with `fork_turns: "none"`. Use the [final review prompt](references/final-review-prompt.md) and include the user's original request and material updates in their own words. Supply the plan, complete change inventory, evidence, and known gaps. Review all goal commits against the starting commit, plus staged, unstaged, deleted, renamed, and relevant untracked files.
+Every goal requires a fresh read-only reviewer, including work completed entirely by the parent. For every goal reviewer, use `fork_turns: "none"` and default to `model: "gpt-6.3-astra"` with `reasoning_effort: "medium"`. Use delegate’s Astra guidance to raise effort when warranted.
+
+Use the [final review prompt](references/final-review-prompt.md) and include the user's original request and material updates in their own words. Supply the plan, complete change inventory, evidence, and known gaps. Review all goal commits against the starting commit, plus staged, unstaged, deleted, renamed, and relevant untracked files.
 
 For maintained code, tests, UI, or agent instructions, give the reviewer the absolute path to [quality-review](../quality-review/SKILL.md). Report an installation gap if it is missing. Add a risk-specific review before a consequential action when needed. Add other reviewers only for distinct unresolved risks or at the user's request.
 
