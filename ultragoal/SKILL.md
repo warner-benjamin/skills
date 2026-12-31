@@ -29,11 +29,19 @@ At a milestone, a material change of direction, or before a long wait, update th
 - The last confirmed result and any commit, check, or running job needed to find it.
 - The next concrete action. If blocked, record what would unblock it.
 
-On resume, check the plan and any matching native goal against the current repository and any running job. Reuse confirmed decisions, completed checks, and review findings. Revisit only what new evidence or changes to requirements, code, or dependencies call into question. Answer intervening user questions. When redirected, drop superseded steps and update affected worker assignments.
+On resume, check the plan and any matching native goal against the current repository and any running job. Reuse confirmed decisions, completed checks, and review findings. Revisit only what new evidence or changes to requirements, code, or dependencies call into question.
 
 When evidence supports a better implementation, adapt the design within the user's constraints and acceptance criteria. Record why and revise only the affected steps and checks. If the user changes the objective, update the plan. For a matching native goal, use the supported editing mechanism or ask the user to update it through product controls. Never mark unfinished work complete to simulate an edit.
 
 When progress depends on an external event, finish independent work first. Record what to check, what to do when it changes, and when to stop. If only follow-up monitoring remains, share the usable result first. Use native waiting and follow the runtime’s notification instructions when available. If the session cannot wait, hand off the checkpoint with the next check and how to resume.
+
+### Handle questions during execution
+
+Answer directly when you already know the answer or can verify it with a quick check. In Persistent mode, default to delegating side questions that require independent research, source inspection, or experimentation. Give the worker the question and relevant context. Ask for a concise answer with supporting evidence. If delegation is unavailable or disallowed, investigate the question yourself.
+
+A question about an assumption or alternative does not by itself change the objective. Continue the main task while the worker investigates. If the answer could invalidate ongoing work, pause only the affected steps. When the user redirects the work, drop superseded steps and update affected worker assignments.
+
+Check the findings, answer the user promptly, and explain any implications for the current objective. Keep detailed research in the worker’s context unless you need it for a decision or the user asks for it.
 
 ## Isolate and commit repository work
 
