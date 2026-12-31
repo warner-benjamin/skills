@@ -1,33 +1,39 @@
 ---
 name: ultragoal
-description: Activate or resume a durable Codex goal and carry authorized execution through verified completion and independent review. Use when explicitly asked to execute with ultragoal.
+description: Carry an objective through implementation, verification, independent review, and delivery. Use when explicitly asked to execute with ultragoal.
 ---
 
 # Ultragoal
 
-Use the native goal to record what the user wants to achieve. Use one plan to carry the work through implementation, verification, independent review, and delivery.
+Keep one objective and one plan. Use the continuation features available in the current session.
 
 ## Establish the objective
 
 Activate only when the user asks to execute with ultragoal. Identify the requested outcome, constraints, acceptance criteria, and final verifier (the check that demonstrates the user's workflow). Use the request to decide whether success requires a local milestone or verification on the target platform. Ask if that distinction changes the verifier and the request leaves it open.
 
-Inspect the active goal before calling `create_goal`. Resume a matching goal. If a different unfinished goal occupies the slot, report the conflict and leave the existing goal in place. For a new goal, record the source of the requirements, outcome, final verifier, and completion condition. Set a token budget only when explicitly requested.
+Record the requirements source, objective, constraints, acceptance criteria, and final verifier in the plan. Check what the current session supports. Invoking this skill alone does not enable Persistent mode or register a native goal.
 
-Identify who can run the required checks and what access they need. An unavailable environment or reviewer blocks only work that depends on it. Finish independent work and available checks. If the required check is still pending at handoff, deliver the usable artifact, name who can verify it and how, and keep the goal open.
+- In Persistent mode, continue in the same turn. Incorporate user feedback and return to unfinished work. No separate goal is required.
+- When native goal tools are available, inspect the current goal before creating one. Reuse a matching active goal. If the user paused it, wait for them to resume it. If a different unfinished goal exists, report the conflict, leave it intact, and continue the authorized work from the plan without a native goal. Create a goal only when the slot is free and Persistent mode is inactive. Set a token budget only when explicitly requested and supported.
+- If the session offers neither Persistent mode nor native goal tools, carry out the authorized work in the current turn. Keep a checkpoint for manual resumption. Never promise automatic continuation without runtime support.
+
+Identify who can run the required checks and what access they need. An unavailable environment or reviewer blocks only work that depends on it. Finish independent work and available checks. If the required check is still pending at handoff, deliver the usable artifact, name who can verify it and how, and leave the work marked incomplete.
 
 ## Work from the plan
 
 Use the supplied plan and its existing items. Otherwise, use the native plan if available or keep one compact progress record. At each milestone, compare remaining work with the acceptance criteria. Choose the smallest action that advances a required item whose prerequisites are met. Investigate questions that could change that action, unblock work, or affect acceptance.
 
-At a milestone, a material change of direction, or before a long wait, update the plan with just enough to resume:
+At a milestone, a material change of direction, or before a long wait, update the plan so it preserves the objective, acceptance criteria, and verification state across interruptions or context compaction. Include:
 
 - The current item and the observable result that closes it.
 - The last confirmed result and any commit, check, or running job needed to find it.
 - The next concrete action. If blocked, record what would unblock it.
 
-On resume, check the goal and checkpoint against the current repository and any running job. Reuse confirmed decisions, completed checks, and review findings. Revisit only what new evidence or changes to requirements, code, or dependencies call into question. Answer intervening user questions. When redirected, drop superseded steps and update affected worker assignments.
+On resume, check the plan and any matching native goal against the current repository and any running job. Reuse confirmed decisions, completed checks, and review findings. Revisit only what new evidence or changes to requirements, code, or dependencies call into question. Answer intervening user questions. When redirected, drop superseded steps and update affected worker assignments.
 
-When evidence supports a better implementation, adapt the design within the user's constraints and acceptance criteria. Record why and revise only the affected steps and checks. If the user changes the objective, use the supported goal-editing mechanism or ask the user to update it through product controls. Never mark unfinished work complete to simulate an edit.
+When evidence supports a better implementation, adapt the design within the user's constraints and acceptance criteria. Record why and revise only the affected steps and checks. If the user changes the objective, update the plan. For a matching native goal, use the supported editing mechanism or ask the user to update it through product controls. Never mark unfinished work complete to simulate an edit.
+
+When progress depends on an external event, finish independent work first. Record what to check, what to do when it changes, and when to stop. If only follow-up monitoring remains, share the usable result first. Use native waiting and follow the runtime’s notification instructions when available. If the session cannot wait, hand off the checkpoint with the next check and how to resume.
 
 ## Isolate and commit repository work
 
@@ -81,6 +87,6 @@ Provide the artifact or exact launch command and required setup. If the user mus
 
 For repository work, commit all intended changes. Verify that a separate goal worktree is clean. When working in the user’s original checkout, verify that all goal changes are committed and preserve and report unrelated edits. Report the branch, worktree path, final commit, integration status, and intentional exclusions. By default, deliver the verified branch in its worktree. If a merge was authorized, carry it out when its conditions pass. Inspect the destination, preserve existing changes, and rerun checks affected by integration. Ask only if a consequential choice remains unresolved.
 
-Reconcile outstanding worker and external state. Mark the goal complete once the outcome exists, required artifacts are delivered, the final verifier passes, and independent review approves the final substantive state. Stop there even if time or token budget remains.
+Reconcile outstanding worker and external state. Finish only when the outcome exists, required artifacts are delivered, the final verifier passes, and independent review approves the final substantive state. Mark a matching active native goal complete when supported. Stop there even if time or token budget remains.
 
-If only a user or external action remains, record what will unblock the goal and follow the runtime’s criteria for marking it blocked. Honor user-controlled goal status. For a budgeted goal, report final token usage when the runtime supplies it.
+If only a user or external action remains, record what will unblock the work. For a matching native goal, follow the runtime’s criteria for marking it blocked and honor user-controlled status. For a budgeted goal, report final token usage when the runtime supplies it.

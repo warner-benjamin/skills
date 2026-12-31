@@ -1,6 +1,6 @@
 interface:
   display_name: "Ultragoal"
-  short_description: "Execute durable goals through verified completion"
-  default_prompt: "Use $ultragoal to activate or resume this objective and carry it through verified completion."
+  short_description: "Carry work through verification and independent review"
+  default_prompt: "Use $ultragoal to carry this objective through verification, independent review, and delivery."
 policy:
   allow_implicit_invocation: false

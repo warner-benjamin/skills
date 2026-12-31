@@ -10,7 +10,7 @@ The agent resolves consequential uncertainty and writes a compact execution plan
 
 ### `ultragoal`
 
-The agent activates or resumes a durable objective and carries authorized execution through usable delivery. It maintains one progress plan and verifies the required user workflow. Completion requires successful verification and independent review. User verification handoffs include artifacts, setup, and a short checklist.
+The agent follows one plan across ordinary sessions, Persistent mode, and sessions with native goal tools. It records checkpoints so work can resume after an interruption. Completion requires successful verification and independent review. User verification handoffs include artifacts, setup, and a short checklist.
 
 ### `quality-review`
 
@@ -61,7 +61,7 @@ If you already cloned the repository, run `git submodule update --init`.
 Use these commands to invoke the skills:
 
 - Use `$ultraplan` to research and plan ordinary or persistent work. Question assumptions with this skill.
-- Use `$ultragoal` to activate or resume a durable objective.
+- Use `$ultragoal` to start or resume work through verification and independent review. Enable Persistent mode separately if you want it.
 - Include `$quality-review` in a feature or fix request to apply the checks while writing code. Use it with a review request for a read-only assessment.
 - Use `$codebase-review` for a broad audit and a verified report.
 - Use `$delegate` for an explicit delegation request. Ultraplan, ultragoal, and codebase-review also use its coordination guidance.
